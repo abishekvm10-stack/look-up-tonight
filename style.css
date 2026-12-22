@@ -22,7 +22,14 @@ nav a[aria-current] { color: var(--moon); border-color: var(--glow); }
 
 .moon-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.5rem, 6vw, 6rem); align-items: center; padding-block: 1.5rem 5rem; }
 .moon-pic { background: radial-gradient(closest-side, #3d4682 55%, #232951 78%, transparent); }
-.moon-pic svg { display: block; width: min(86%, 66vh); margin: 6% auto; }
+.moon-disc { position: relative; }
+.moon-disc svg { display: block; width: 100%; }
+.moon-disc .face { will-change: transform; }
+.moon-disc .shade { position: absolute; inset: 0; will-change: transform; }
+.moon-pic .moon-disc { width: min(86%, 66vh); margin: 6% auto; }
+/* The heading always fits on one line, so nothing moves when the phase name changes. */
+.moon-info { container-type: inline-size; min-width: 0; }
+.moon-info h1 { font-size: min(4.4rem, 12.4cqi); white-space: nowrap; }
 .lead { font-size: 1.2rem; min-height: 3.3em; margin: 1rem 0 1.4rem; }
 label { display: block; font-weight: 500; margin-top: 1.2rem; }
 input, select, button { font: inherit; }
@@ -81,7 +88,7 @@ dd { margin: 0; color: var(--moon); font-variant-numeric: tabular-nums; }
 .quiz:has(.picture:empty) .picture { display: none; }
 .quiz h1 { font-size: clamp(2.1rem, 4.4vw, 3.3rem); }
 .progress { color: var(--soft); margin: 0 0 .6rem; }
-.picture svg { display: block; width: min(100%, 60vh); margin-inline: auto; }
+.picture > * { display: block; width: min(100%, 60vh); margin-inline: auto; }
 .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 2rem; }
 .answers:empty { display: none; }
 .answers button { transition: none; text-align: left; min-height: 3.5rem; overflow-wrap: anywhere; }
@@ -101,7 +108,8 @@ dd { margin: 0; color: var(--moon); font-variant-numeric: tabular-nums; }
   .why h2 { grid-row: auto; }
   .calendar, .weekdays { gap: .15rem; }
   .map-side { order: -1; min-width: 0; }
-  .picture svg { width: min(72%, 280px); margin-top: 1.2rem; }
+  .picture > * { width: min(72%, 280px); margin-top: 1.2rem; }
+  .lead { min-height: 5em; }
   .answers { margin-top: 1.4rem; }
 }
 @media (max-width: 420px) { nav { gap: 1.4rem; } #map .label { font-size: 17px; } #map .way { font-size: 22px; } }

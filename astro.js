@@ -55,20 +55,31 @@ function phaseName(angle) {
 // Draw the Moon as SVG. North is up, so the lit side is on the right while it grows.
 let moonCount = 0;
 function moonSvg(angle, detail = true) {
+  const flip = angle > 180 ? ' transform="scale(-1 1)"' : "";
+  if (!detail) {
+    const crescent = angle < 90 || angle > 270;
+    return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><circle r="100" fill="#272d56"/><path d="M0-100A100 100 0 0 1 0 100A${(Math.abs(cos(angle)) * 100).toFixed(1)} 100 0 0 ${crescent ? 0 : 1} 0-100Z"${flip} fill="#f3efe4"/></svg>`;
+  }
+  // Two layers: the detailed face is drawn once, and only the shadow on top changes with the date.
   const id = `m${moonCount++}`;
-  const edge = Math.abs(cos(angle)) * 100;
-  const crescent = angle < 90 || angle > 270;
-  const lit = `<path d="M0-100A100 100 0 0 1 0 100A${edge.toFixed(1)} 100 0 0 ${crescent ? 0 : 1} 0-100Z"${angle > 180 ? ' transform="scale(-1 1)"' : ""} `;
-  if (!detail) return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><circle r="100" fill="#272d56"/>${lit}fill="#f3efe4"/></svg>`;
-  return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><defs>
+  return `<div class="moon-disc"><svg class="face" viewBox="-104 -104 208 208" aria-hidden="true"><defs>
       <radialGradient id="${id}g"><stop offset=".5" stop-color="#f8f5ec"/><stop offset=".85" stop-color="#e6e2d8"/><stop offset="1" stop-color="#bcb9b4"/></radialGradient>
       <filter id="${id}r" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="5" seed="7"/><feDisplacementMap in="SourceGraphic" scale="24" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.7"/></filter>
       <filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 .32 0 0 0 0 .32 0 0 0 0 .36 1.3 0 0 0 -.56"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-      <filter id="${id}s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
       <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter>
       <clipPath id="${id}c"><circle r="100"/></clipPath>
-      <mask id="${id}k" maskUnits="userSpaceOnUse" x="-104" y="-104" width="208" height="208"><circle r="100" fill="#fff" opacity=".09"/>${lit}fill="#fff" filter="url(#${id}s)"/>${lit}fill="#fff" opacity=".55"/></mask>
-    </defs><circle r="100" fill="#1b2044"/><g clip-path="url(#${id}c)"><g mask="url(#${id}k)"><circle r="100" fill="url(#${id}g)"/>${MOON_FACE.replaceAll("ID", id)}</g></g></svg>`;
+    </defs><g clip-path="url(#${id}c)"><circle r="100" fill="url(#${id}g)"/>${MOON_FACE.replaceAll("ID", id)}</g></svg>
+    <svg class="shade" viewBox="-104 -104 208 208" aria-hidden="true"><defs>
+      <filter id="${id}s" filterUnits="userSpaceOnUse" x="-120" y="-120" width="240" height="240"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <clipPath id="${id}d"><circle r="100.6"/></clipPath>
+    </defs><g clip-path="url(#${id}d)"><path d="${moonShade(angle)}" fill="#1c2147" opacity=".91" filter="url(#${id}s)"/></g></svg></div>`;
+}
+
+// The outline of the part in shadow. It reaches past the Moon's edge, so the blur softens only the inner line.
+function moonShade(angle) {
+  const side = angle > 180 ? 1 : -1;                       // the shadow is on the left while the Moon grows
+  const inner = cos(angle) * 100 * (1 + .06 * cos(angle) ** 8);
+  return `M0-100V-114A114 114 0 0 ${side > 0 ? 1 : 0} 0 114V100A${Math.abs(inner).toFixed(2)} 100 0 0 ${(inner > 0) === (side > 0) ? 1 : 0} 0-100Z`;
 }
 
 // The Moon's face: dark seas, bright rays from the crater Tycho, and small craters in the southern highlands.

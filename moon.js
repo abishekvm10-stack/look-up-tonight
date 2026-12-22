@@ -26,12 +26,29 @@ function drawMonth() {
   }));
 }
 
+// Draw the big Moon once, then glide its shadow to the new angle so sliding looks smooth.
+let shown, gliding;
+function turnTo(angle) {
+  if (shown === undefined) { shown = angle; $("moon").innerHTML = moonSvg(angle); return; }
+  cancelAnimationFrame(gliding);
+  const shade = $("moon").querySelector(".shade path");
+  const from = shown, turn = ((angle - from + 540) % 360) - 180, begin = performance.now();
+  const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+  const frame = (now) => {
+    const part = time ? Math.min(1, Math.max(0, (now - begin) / time)) : 1;
+    shown = part === 1 ? angle : (from + turn * (1 - (1 - part) ** 2) + 360) % 360;
+    shade.setAttribute("d", moonShade(shown));
+    if (part < 1) gliding = requestAnimationFrame(frame);
+  };
+  gliding = requestAnimationFrame(frame);
+}
+
 function show(text) {
   const newMonth = text.slice(0, 7) !== chosen.slice(0, 7) || !$("calendar").children.length;
   chosen = text;
   const date = ninePm(text);
   const moon = moonAt(date);
-  $("moon").innerHTML = moonSvg(moon.angle);
+  turnTo(moon.angle);
   $("phase").textContent = phaseName(moon.angle);
   const day = date.toLocaleDateString("en-IN", { ...INDIA, weekday: "long", day: "numeric", month: "long", year: "numeric" });
   $("summary").textContent = `${text === today ? "Tonight" : day} at 9 pm in India, ${Math.round(moon.lit * 100)}% of the Moon's face is lit.`;
