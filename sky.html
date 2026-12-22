@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky map | Look Up Tonight</title>
+<meta name="description" content="A map of the bright stars above Indian cities at any date and time.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Look Up Tonight</a>
+  <nav aria-label="Pages"><a href="index.html">Moon</a><a href="sky.html" aria-current=page>Sky map</a><a href="quiz.html">Quiz</a></nav>
+</header>
+<main>
+<div class="sky-page">
+<section class="controls">
+  <h1>What is up there?</h1>
+  <p>Hold the screen above your head with north on the map pointing north. The edge of the circle is the horizon and the centre is straight up.</p>
+  <label for="city">City</label><select id="city"></select>
+  <label for="day">Date of the evening</label><input type="date" id="day" min="1950-01-01" max="2099-12-31">
+  <label for="hour">Time: <output id="time" for="hour"></output></label>
+  <input type="range" id="hour" min="19" max="29" step="0.25" value="21">
+  <h2 class="small">Up now</h2>
+  <div id="list" class="chips"></div>
+</section>
+<section class="map-side">
+  <div id="map"></div>
+  <div id="about" class="about" aria-live="polite"></div>
+</section>
+</div>
+</main>
+<footer><p data-student></p></footer>
+<script src="astro.js"></script>
+<script src="sky.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

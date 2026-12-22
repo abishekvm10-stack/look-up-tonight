@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look Up Tonight: see the Moon on any date</title>
+<meta name="description" content="See how the Moon looks on any date, and when the next full and new moons are.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Look Up Tonight</a>
+  <nav aria-label="Pages"><a href="index.html" aria-current=page>Moon</a><a href="sky.html">Sky map</a><a href="quiz.html">Quiz</a></nav>
+</header>
+<main>
+<section class="moon-hero">
+  <div class="moon-pic" id="moon"></div>
+  <div class="moon-info">
+    <h1 id="phase">The Moon</h1>
+    <p class="lead" id="summary"></p>
+    <label for="slider">Slide to move through the month</label>
+    <input type="range" id="slider" min="-15" max="30" value="0" step="1">
+    <div class="row">
+      <div><label for="date">Or choose a date</label><input type="date" id="date" min="1950-01-01" max="2099-12-31"></div>
+      <button type="button" id="today">Back to today</button>
+    </div>
+    <dl>
+      <div><dt>Next full moon</dt><dd id="full"></dd></div>
+      <div><dt>Next new moon</dt><dd id="new"></dd></div>
+      <div><dt>Distance from Earth</dt><dd id="km"></dd></div>
+    </dl>
+  </div>
+</section>
+<section class="band">
+  <h2 id="month-name">This month</h2>
+  <p>Each picture shows the Moon at 9 pm in India. Choose a day to see it larger.</p>
+  <div class="calendar" id="calendar"></div>
+</section>
+<section class="why">
+  <h2>Why the shape changes</h2>
+  <p>The Sun always lights half of the Moon. As the Moon goes around the Earth, we see that lit half from a different side each night. A full cycle takes about 29 and a half days.</p>
+  <p>The pictures have north at the top. In India the Moon often looks tilted, because you see it from close to the equator.</p>
+</section>
+</main>
+<footer><p data-student></p></footer>
+<script src="astro.js"></script>
+<script src="moon.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
