@@ -55,20 +55,40 @@ function phaseName(angle) {
 // Draw the Moon as SVG. North is up, so the lit side is on the right while it grows.
 let moonCount = 0;
 function moonSvg(angle, detail = true) {
-  const id = `lit${moonCount++}`;
+  const id = `m${moonCount++}`;
   const edge = Math.abs(cos(angle)) * 100;
   const crescent = angle < 90 || angle > 270;
-  const lit = `M0-100A100 100 0 0 1 0 100A${edge.toFixed(1)} 100 0 0 ${crescent ? 0 : 1} 0-100Z`;
-  const flip = angle > 180 ? ' transform="scale(-1 1)"' : "";
-  const seas = detail ? `<g fill="#cdbf9c" clip-path="url(#${id})" style="filter:blur(2px)">
-    <ellipse cx="-34" cy="-38" rx="27" ry="23"/><ellipse cx="17" cy="-37" rx="18" ry="16"/>
-    <ellipse cx="33" cy="-13" rx="21" ry="16"/><ellipse cx="58" cy="-32" rx="10" ry="13"/>
-    <ellipse cx="56" cy="8" rx="12" ry="17"/><ellipse cx="33" cy="17" rx="10" ry="11"/>
-    <ellipse cx="-61" cy="-2" rx="21" ry="36"/><ellipse cx="-25" cy="27" rx="20" ry="13"/>
-    <ellipse cx="-46" cy="35" rx="11" ry="10"/><g fill="#fffaf0"><circle cx="-8" cy="66" r="6"/><circle cx="-27" cy="-4" r="5"/><circle cx="-52" cy="-10" r="3.5"/></g></g>` : "";
-  return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><clipPath id="${id}"><path d="${lit}"${flip}/></clipPath>
-    <circle r="100" fill="#17384a"/><path d="${lit}"${flip} fill="#f6ebcd"/>${seas}</svg>`;
+  const lit = `<path d="M0-100A100 100 0 0 1 0 100A${edge.toFixed(1)} 100 0 0 ${crescent ? 0 : 1} 0-100Z"${angle > 180 ? ' transform="scale(-1 1)"' : ""} `;
+  if (!detail) return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><circle r="100" fill="#272d56"/>${lit}fill="#f3efe4"/></svg>`;
+  return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><defs>
+      <radialGradient id="${id}g"><stop offset=".5" stop-color="#f8f5ec"/><stop offset=".85" stop-color="#e6e2d8"/><stop offset="1" stop-color="#bcb9b4"/></radialGradient>
+      <filter id="${id}r" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="5" seed="7"/><feDisplacementMap in="SourceGraphic" scale="24" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.7"/></filter>
+      <filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 .32 0 0 0 0 .32 0 0 0 0 .36 1.3 0 0 0 -.56"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="${id}s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter>
+      <clipPath id="${id}c"><circle r="100"/></clipPath>
+      <mask id="${id}k" maskUnits="userSpaceOnUse" x="-104" y="-104" width="208" height="208"><circle r="100" fill="#fff" opacity=".09"/>${lit}fill="#fff" filter="url(#${id}s)"/>${lit}fill="#fff" opacity=".55"/></mask>
+    </defs><circle r="100" fill="#1b2044"/><g clip-path="url(#${id}c)"><g mask="url(#${id}k)"><circle r="100" fill="url(#${id}g)"/>${MOON_FACE.replaceAll("ID", id)}</g></g></svg>`;
 }
+
+// The Moon's face: dark seas, bright rays from the crater Tycho, and small craters in the southern highlands.
+const MOON_FACE = (() => {
+  const seas = [[-34, -40, 26, 21], [17, -38, 17, 15], [32, -13, 20, 15], [59, -30, 10, 12], [56, 8, 11, 16], [33, 17, 9, 10], [-62, -4, 19, 36], [-25, 24, 19, 12], [-46, 38, 11, 10], [-10, -12, 18, 8]]
+    .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join("");
+  const spread = (n) => { const v = Math.abs(sin(n * 7919) * 43758.5); return v - Math.floor(v); };   // looks random, but is the same every time
+  const rays = Array.from({ length: 15 }, (_, i) => {
+    const turn = i * 24 + spread(i + 1) * 16, long = 38 + spread(i + 50) * 75;
+    return `<path d="M-8 66l${(long * cos(turn)).toFixed(1)} ${(long * sin(turn)).toFixed(1)}"/>`;
+  }).join("");
+  const craters = Array.from({ length: 95 }, (_, i) => {
+    const x = spread(i + 100) * 180 - 90, y = spread(i + 300) * 165 - 70, r = .8 + spread(i + 500) ** 3 * 4.2;
+    if (x * x + y * y > 8300 || (y < 25 && r > 1.8)) return "";
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${Math.sqrt(1 - (x * x + y * y) / 12000).toFixed(2)} 1)"><circle r="${r.toFixed(1)}" fill="#77757a" opacity=".38"/><circle cx="${(r * .28).toFixed(1)}" cy="${(r * .28).toFixed(1)}" r="${(r * .78).toFixed(1)}" fill="#f4f1ea" opacity=".7"/></g>`;
+  }).join("");
+  return `<g fill="#6f6e78" opacity=".62" filter="url(#IDr)">${seas}</g><circle r="100" fill="#000" filter="url(#IDn)"/>${craters}
+    <g stroke="#fffdf6" stroke-width="2.6" opacity=".6" filter="url(#IDb)">${rays}</g>
+    <g fill="#fffdf6" filter="url(#IDb)"><circle cx="-8" cy="66" r="5"/><circle cx="-33" cy="-16" r="5"/><circle cx="-60" cy="-14" r="3.6"/><circle cx="-66" cy="-38" r="3.4"/></g>`;
+})();
 
 // ---------- Stars ----------
 // Each star: [right ascension in hours, declination in degrees, brightness, name].

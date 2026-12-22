@@ -15,7 +15,7 @@ function place({ alt, az }) {
   return [300 - r * sin(az), 300 - r * cos(az)];
 }
 
-const dot = (x, y, mag) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(1.2, 4.6 - mag * .95).toFixed(1)}" fill="#f6ebcd"/>`;
+const dot = (x, y, mag) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(1.2, 4.6 - mag * .95).toFixed(1)}" fill="#f3efe4"/>`;
 const label = (x, y, text) => {
   const left = x > 430;
   return `<text class="label" x="${(x + (left ? -9 : 9)).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${left ? "end" : "start"}">${text}</text>`;
@@ -53,10 +53,13 @@ function draw() {
     art += `<svg x="${x - 14}" y="${y - 14}" width="28" height="28" viewBox="0 0 28 28">${moonSvg(moonAt(date).angle, false).replace("<svg", '<svg width="28" height="28"')}</svg>${label(x + (x > 430 ? -8 : 8), y, "Moon")}`;
   }
 
-  $("map").innerHTML = `<svg viewBox="-6 -6 612 612" role="img" aria-label="Star map for ${$("city").value} at ${$("time").textContent}">
-    <circle cx="300" cy="300" r="280" fill="#071822" stroke="#2b4c5e" stroke-width="2"/>${art}
-    <text x="300" y="10" text-anchor="middle">North</text><text x="300" y="600" text-anchor="middle">South</text>
-    <text transform="translate(8 300) rotate(-90)" text-anchor="middle">East</text><text transform="translate(592 300) rotate(90)" text-anchor="middle">West</text></svg>`;
+  const ticks = Array.from({ length: 72 }, (_, i) => `<line x1="300" y1="${i % 6 ? 15 : 10}" x2="300" y2="20" transform="rotate(${i * 5} 300 300)"/>`).join("");
+  $("map").innerHTML = `<svg viewBox="-26 -26 652 652" role="img" aria-label="Star map for ${$("city").value} at ${$("time").textContent}">
+    <defs><radialGradient id="dome"><stop offset="0" stop-color="#080a1a"/><stop offset=".7" stop-color="#0d1027"/><stop offset="1" stop-color="#20264f"/></radialGradient></defs>
+    <circle cx="300" cy="300" r="280" fill="url(#dome)"/><g class="ring"><circle cx="300" cy="300" r="93.3"/><circle cx="300" cy="300" r="186.7"/><path d="M300 20V580M20 300H580"/></g>
+    <g class="ticks" fill="none">${ticks}<circle cx="300" cy="300" r="280"/><circle cx="300" cy="300" r="290"/></g>${art}
+    <g class="way" text-anchor="middle"><text class="way" x="300" y="-3">North</text><text class="way" x="300" y="615">South</text>
+    <text class="way" transform="translate(-3 300) rotate(-90)">East</text><text class="way" transform="translate(603 300) rotate(90)">West</text></g></svg>`;
 
   if (!up.some((c) => c.name === picked)) picked = "";
   $("list").replaceChildren(...up.map((item) => {

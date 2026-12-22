@@ -19,9 +19,9 @@ function pattern({ stars, lines }) {
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
   const mid = (list) => (Math.max(...list) + Math.min(...list)) / 2;
   const at = points.map(([x, y]) => [150 + (x - mid(xs)) / size * 230, 150 + (y - mid(ys)) / size * 230]);
-  return `<svg viewBox="0 0 300 300" role="img" aria-label="A star pattern"><rect width="300" height="300" rx="8" fill="#071822"/>
-    ${lines.map(([a, b]) => `<line x1="${at[a][0]}" y1="${at[a][1]}" x2="${at[b][0]}" y2="${at[b][1]}" stroke="#4d7489" stroke-width="1.5"/>`).join("")}
-    ${at.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${Math.max(2.2, 7 - stars[i][2] * 1.3)}" fill="#f6ebcd"/>`).join("")}</svg>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="A star pattern"><rect width="300" height="300" fill="#0a0c1e"/>
+    ${lines.map(([a, b]) => `<line x1="${at[a][0]}" y1="${at[a][1]}" x2="${at[b][0]}" y2="${at[b][1]}" stroke="#6872ad" stroke-width="1.5"/>`).join("")}
+    ${at.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${Math.max(2.2, 7 - stars[i][2] * 1.3)}" fill="#f3efe4"/>`).join("")}</svg>`;
 }
 
 const phaseHelp = {

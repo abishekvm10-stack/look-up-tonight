@@ -6,7 +6,7 @@
 <title>Look Up Tonight: see the Moon on any date</title>
 <meta name="description" content="See how the Moon looks on any date, and when the next full and new moons are.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -33,9 +33,14 @@
   </div>
 </section>
 <section class="band">
-  <h2 id="month-name">This month</h2>
-  <p>Each picture shows the Moon at 9 pm in India. Choose a day to see it larger.</p>
-  <div class="calendar" id="calendar"></div>
+  <div>
+    <h2 id="month-name">This month</h2>
+    <p>Each picture shows the Moon at 9 pm in India. Choose a day to see it larger.</p>
+  </div>
+  <div>
+    <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div class="calendar" id="calendar"></div>
+  </div>
 </section>
 <section class="why">
   <h2>Why the shape changes</h2>
@@ -43,7 +48,7 @@
   <p>The pictures have north at the top. In India the Moon often looks tilted, because you see it from close to the equator.</p>
 </section>
 </main>
-<script src="astro.js"></script>
-<script src="moon.js"></script>
+<script src="astro.js?v=2"></script>
+<script src="moon.js?v=2"></script>
 </body>
 </html>

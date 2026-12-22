@@ -12,6 +12,7 @@ function drawMonth() {
   const [year, month] = chosen.split("-").map(Number);
   const days = new Date(year, month, 0).getDate();
   $("month-name").textContent = ninePm(chosen).toLocaleDateString("en-IN", { ...INDIA, month: "long", year: "numeric" });
+  $("calendar").style.setProperty("--start", new Date(year, month - 1, 1).getDay() + 1);
   $("calendar").replaceChildren(...Array.from({ length: days }, (_, i) => {
     const text = `${chosen.slice(0, 8)}${String(i + 1).padStart(2, "0")}`;
     const { angle } = moonAt(ninePm(text));
